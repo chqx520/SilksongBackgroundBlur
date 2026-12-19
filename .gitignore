@@ -1,0 +1,9 @@
+outputs/
+bin/
+obj/
+.vs/
+*.dll
+*.pdb
+*.user
+*.cfg
+*.log
