@@ -4,11 +4,11 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: System.Reflection.AssemblyVersion("1.2.1.0")]
+[assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
 
 namespace SilksongBackgroundBlur
 {
-    [BepInPlugin(Id, "Silksong Background Blur", "1.2.1")]
+    [BepInPlugin(Id, "Silksong Background Blur", "2.0.0")]
     [BepInProcess("Hollow Knight Silksong.exe")]
     [BepInIncompatibility("disablefogandblur")]
     [BepInIncompatibility("local.silksong.backgroundblur")]
@@ -16,6 +16,18 @@ namespace SilksongBackgroundBlur
     {
         private const string Id = "ch.silksong.backgroundblur";
         private static ConfigEntry<int> setting;
+        private static ConfigEntry<bool> darkScenes;
+        internal static bool DarkScenes
+        {
+            get { return darkScenes.Value; }
+            set
+            {
+                if (darkScenes.Value == value) return;
+                try { darkScenes.Value = value; }
+                catch (Exception e) { Log.LogWarning("Could not persist Dark Scenes: " + e.Message); }
+            }
+        }
+
         internal static ManualLogSource Log { get; private set; }
         private Harmony patches;
         internal static int Mode
@@ -23,7 +35,7 @@ namespace SilksongBackgroundBlur
             get { return setting.Value; }
             set
             {
-                if (setting.Value == value || value < 0 || value > 4) return;
+                if (setting.Value == value || value < 0 || value > 3) return;
                 try
                 {
                     setting.Value = value;
@@ -44,8 +56,11 @@ namespace SilksongBackgroundBlur
                 var key = new ConfigDefinition("Video", "BackgroundBlurAndFog");
                 int initial = old.Value == 2 ? 3 : old.Value == 1 ? 1 : 0;
                 setting = Config.Bind(key, initial,
-                    new ConfigDescription("背景模糊和雾气 / Background blur and fog. 0 = 原版, 1 = 略微减弱, 2 = 大幅减弱, 3 = 关闭, 4 = 通透.",
-                        new AcceptableValueList<int>(0, 1, 2, 3, 4)));
+                    new ConfigDescription("背景模糊和雾气 / Background blur and fog. 0 = 原版, 1 = 略微减弱, 2 = 大幅减弱, 3 = 关闭.",
+                        // Clamp the retired Clear preset (4) to Off (3) when reading v1.2 saves.
+                        new AcceptableValueRange<int>(0, 3)));
+                darkScenes = Config.Bind("AdvancedVideo", "DarkScenes", true,
+                    "黑暗场景 / Dark scenes. Disable to remove the visibility mask and lift dim ambient light.");
             }
             finally { Config.SaveOnConfigSet = autoSave; }
             Config.Save();
@@ -55,6 +70,7 @@ namespace SilksongBackgroundBlur
                 BlurRenderer.Install(patches);
                 BlurMenu.Install(patches);
                 FogRenderer.Install();
+                DarknessRenderer.Install();
                 Logger.LogInfo("Ready, background blur mode = " + Mode);
             }
             catch (Exception e)
@@ -67,7 +83,7 @@ namespace SilksongBackgroundBlur
         private void OnDestroy()
         {
             if (patches == null) return;
-            try { FogRenderer.Shutdown(); BlurRenderer.Shutdown(); BlurMenu.Shutdown(); }
+            try { DarknessRenderer.Shutdown(); FogRenderer.Shutdown(); BlurRenderer.Shutdown(); BlurMenu.Shutdown(); }
             finally { patches.UnpatchSelf(); }
         }
     }

@@ -19,7 +19,7 @@ try {
     }
     $refs += @("/reference:$core\BepInEx.dll","/reference:$core\0Harmony.dll")
     $flags = @('/nologo','/noconfig','/nostdlib+','/langversion:latest','/target:library','/optimize+','/deterministic+','/utf8output','/codepage:65001')
-    [void](New-Item -ItemType Directory -Force -Path 'outputs\v1.2.1')
-    & $Dotnet $csc @flags @refs /out:outputs\v1.2.1\SilksongBackgroundBlur.dll Plugin.cs BlurRenderer.cs FogRenderer.cs Menu.cs
+    [void](New-Item -ItemType Directory -Force -Path 'outputs\v2.0.0')
+    & $Dotnet $csc @flags @refs /out:outputs\v2.0.0\SilksongBackgroundBlur.dll Plugin.cs BlurRenderer.cs FogRenderer.cs DarknessRenderer.cs Menu.cs
     if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
 } finally { Pop-Location }

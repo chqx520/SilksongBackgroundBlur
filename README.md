@@ -1,6 +1,9 @@
 # Silksong Background Blur · 丝之歌背景模糊
 
-在《空洞骑士：丝之歌》的 **选项 → 画面** 中加入「背景模糊」，位置在「屏幕缩放」正上方。用一个选项同时调整远景清晰度和背景雾气，切换后立即生效。
+在《空洞骑士：丝之歌》中独立调整远景清晰度和暗区视野。两项设置都可以在游戏中切换。
+
+- **选项 → 画面 → 背景模糊** 位于「屏幕缩放」上方，同时调节背景模糊和雾气。
+- **选项 → 画面 → 高级设置 → 黑暗场景** 位于「胶片颗粒」下方。默认「开」保留游戏的光照和暗角，切到「关」可扩大暗区视野。
 
 [下载最新版](https://github.com/chqx520/SilksongBackgroundBlur/releases/latest) · [直接下载 DLL](https://github.com/chqx520/SilksongBackgroundBlur/releases/latest/download/SilksongBackgroundBlur.dll)
 
@@ -22,11 +25,21 @@
 | 略微减弱 | 提升远景渲染分辨率，目标雾层的不透明度保留原来的 75%。 |
 | 大幅减弱 | 进一步提高远景分辨率，目标雾层的不透明度降至原来的 35%。 |
 | 关闭 | 按视口分辨率渲染远景，跳过模糊滤镜，隐藏已识别的背景雾层。 |
-| 通透 | 在支持的场景中直接绘制远景，进一步减弱覆盖背景的薄雾和大面积光层。 |
 
-想看清建筑和植被细节，可以先试「大幅减弱」。如果远景太抢眼，退到「略微减弱」。更清晰的档位可能增加显卡负担。不同场景的天气、灯光和素材各有差异，「通透」也可能保留局部雾效。
+如果你习惯 v1.2.1 的「通透」，升级后会自动切到「关闭」。新版保留原来的远景合成方式、前景雾和柔光，避免去雾时连带削弱照明。更清晰的档位可能增加显卡负担。
 
-设置保存在 `BepInEx/config/ch.silksong.backgroundblur.cfg` 的 `[Video]` 下，`BackgroundBlurAndFog` 的取值按上表顺序为 0 到 4。插件不修改游戏存档。卸载时退出游戏并移走 DLL 即可。
+## 黑暗场景
+
+![高级设置中的黑暗场景](docs/advanced-menu.png)
+
+| 选项 | 效果 |
+| --- | --- |
+| 开（默认） | 保留原版暗角、视野遮罩和区域光照。 |
+| 关 | 隐藏角色周围的暗角、黑边和前后暗幕。暗处环境光至少达到本房间的基准亮度，并设有最低亮度。 |
+
+关闭黑暗场景时，插件只在绘制游戏世界时调整画面，保留独立的低血量、冰冻等状态提示。房间内原有的色调、画在素材上的阴影和实体遮挡仍会存在，各地图亮度会有差别。两项设置互相独立，在各自页面重置即可恢复默认值。
+
+配置位于 `BepInEx/config/ch.silksong.backgroundblur.cfg`。`[Video]` 下的 `BackgroundBlurAndFog` 取值为 0 至 3，`[AdvancedVideo]` 下的 `DarkScenes` 为 `true` 或 `false`。插件不修改游戏存档。卸载时退出游戏并移走 DLL 即可。
 
 ## 从源码构建
 
@@ -36,4 +49,4 @@
 .\Build.ps1 -Game 'C:\Games\Hollow Knight Silksong'
 ```
 
-可用 `-Dotnet` 指定 dotnet.exe 的路径。编译结果位于 `outputs/v1.2.1/SilksongBackgroundBlur.dll`。构建时直接引用本机游戏和 BepInEx 的程序集。
+可用 `-Dotnet` 指定 dotnet.exe 的路径。编译结果位于 `outputs/v2.0.0/SilksongBackgroundBlur.dll`。构建时直接引用本机游戏和 BepInEx 的程序集。

@@ -38,6 +38,7 @@ namespace SilksongBackgroundBlur
         private static void AfterUpdate(LightBlurredBackground __instance, Camera ___sceneCamera,
             LightBlur ___lightBlur, RenderTexture ___renderTexture, bool ___cancelEnable)
         {
+            DarknessRenderer.Bind(___sceneCamera, ___lightBlur);
             if (failed || ___cancelEnable) return;
             FogRenderer.Bind(___sceneCamera, ___lightBlur);
             int mode = Plugin.Mode;
@@ -57,9 +58,7 @@ namespace SilksongBackgroundBlur
             int target = originalHeight;
             if (mode == 1) target = originalHeight + originalHeight / 2;
             if (mode == 2) target = originalHeight * 5 / 2;
-            // Clear draws the far scenery on the main camera. The unused backup
-            // texture can stay at its original height rather than duplicating 4K work.
-            if (mode == 3 || (mode == 4 && !FogRenderer.CanDrawDirect)) target = viewport;
+            if (mode == 3) target = viewport;
             if (mode != 0)
             {
                 int limit = SystemInfo.maxTextureSize;
